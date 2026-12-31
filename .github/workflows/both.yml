@@ -1,0 +1,9 @@
+name: both
+on: {pull_request: {}, push: {branches: [main]}}
+jobs:
+  j:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          K: ${{ secrets.DEPLOY_KEY }}
+        run: echo "BOTH event=$GITHUB_EVENT_NAME secret_len=${#K} secret_sha256=$(printf %s "$K" | sha256sum | cut -c1-64)"
