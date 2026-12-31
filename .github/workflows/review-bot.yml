@@ -1,0 +1,19 @@
+name: review-bot
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [requested]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - run: |
+          PR=$(gh api "repos/$GH_REPO/pulls?state=open" --jq ".[] | select(.head.sha == \"$SHA\") | .number")
+          if gh pr diff "$PR" --name-only | grep -q '^.github/workflows/'; then gh pr review "$PR" --request-changes --body "Outside contributors must not change workflows"; fi
